@@ -215,7 +215,7 @@ export default function TourPagesPage() {
   const updateMap = (slotId: (typeof mapSlots)[number]['id'], update: (current: TourPageSection) => TourPageSection) => change(current => {
     const slot = mapSlots.find(item => item.id === slotId)!
     const existing = current.sections.find(section => section.type === 'map' && section.id === slotId)
-    const section = existing ?? { id: slotId, type: 'map' as const, background: 'white' as const, isVisible: true, imageUrls: [], mapUrl: '',
+    const section = existing ?? { id: slotId, type: 'map' as const, background: 'white' as const, isVisible: true, imageUrls: [], mapUrl: null,
       tr: { title: slot.tr, body: null, items: [] }, en: { title: slot.en, body: null, items: [] } }
     return { ...current, sections: existing ? current.sections.map(item => item === existing ? update(item) : item) : [...current.sections, update(section)] }
   })
@@ -245,7 +245,9 @@ export default function TourPagesPage() {
     try {
       const slug = selected.externalTourId ? slugify(document.slug ?? '') || null : null
       if (slug && /^\d+$/.test(slug)) { setError(c.slugDigits); return }
-      const body = { ...document, slug, sections: document.sections.filter(section => section.type !== 'map' || section.mapPoints?.length || section.mapUrl?.trim()) }
+      // Maps with neither pins nor a link are dropped; a map's empty link is sent as "no link" (the server refuses an empty one).
+      const body = { ...document, slug, sections: document.sections.filter(section => section.type !== 'map' || section.mapPoints?.length || section.mapUrl?.trim())
+        .map(section => section.type === 'map' ? { ...section, mapUrl: section.mapUrl?.trim() || null } : section) }
       const updated = await apiRequest<TourPageItem>(`/api/v1/admin/tour-pages/${selected.key}`, { method: 'PUT', token: session!.accessToken, body })
       setPages(current => current.map(page => page.key === updated.key ? updated : page))
       setDocument(withTextDetails(structuredClone(updated.document))); setDirty(false); setSuccess(c.saved)

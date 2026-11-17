@@ -1,6 +1,6 @@
 import { ArrowLeft, ArrowRight, RefreshCw, Ticket } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
-import { Link, Navigate, useLocation, useParams, useSearchParams } from 'react-router-dom'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { BookingDrawer } from '../components/BookingDrawer'
 import { TourPageContent } from '../components/TourPageContent'
 import { bookingTour, categoryImages, categoryLabels, categoryPath, categorySlugs, isTourSlug, pagePath, resolvePageImage, tourCategories, tourPath, tourTitle,
@@ -21,8 +21,10 @@ const copy = {
 }
 
 // pageKey is what the API is asked for: a service page ("sunset"), a tour number ("tour-2") or "by-address/{slug}".
-// address is the readable address the page was opened with, if any.
-function TourPageBody({ pageKey, address, language }: { pageKey: string | null; address: string | null; language: TourLanguage }) {
+// address is the readable address the page was opened with, if any; english says it was the English address.
+function TourPageBody({ pageKey, address, english, language, onLoad }: {
+  pageKey: string | null; address: string | null; english: boolean; language: TourLanguage; onLoad: (key: string, page: TourPageItem) => void
+}) {
   const [page, setPage] = useState<TourPageItem | null>(null)
   const [tours, setTours] = useState<PublicTourItem[]>([])
   const [loading, setLoading] = useState(!!pageKey)
@@ -48,9 +50,12 @@ function TourPageBody({ pageKey, address, language }: { pageKey: string | null; 
     pageRequest
       .then(result => {
         if (controller.signal.aborted) return
-        const slug = result.externalTourId ? result.document.slug : null
-        if (slug && address !== slug) setMovedTo(tourPath(result.externalTourId!, slug))
-        else setPage(result)
+        // Where this tour page belongs: its English address when opened there, its Turkish address when opened by
+        // that, and when opened by its tour number the address of the language the visitor uses.
+        const preferred: TourLanguage = english || (!address && localStorage.getItem('pereme-language') === 'en') ? 'en' : 'tr'
+        const home = result.externalTourId ? tourPath(result.externalTourId, result.document, preferred) : null
+        if (home && home !== window.location.pathname) setMovedTo(home)
+        else { setPage(result); onLoad(pageKey, result) }
       })
       .catch(caught => { if (!controller.signal.aborted) setError(caught instanceof ApiError && caught.status === 404 ? 'missing' : 'unavailable') })
       .finally(() => { if (!controller.signal.aborted) setLoading(false) })
@@ -67,18 +72,20 @@ function TourPageBody({ pageKey, address, language }: { pageKey: string | null; 
       setSelected(tour)
     }).catch(() => {})
     return () => controller.abort()
-  }, [pageKey, address, reload, bookingLink])
+  }, [pageKey, address, english, reload, bookingLink, onLoad])
   useEffect(() => {
     const content = page?.document[language]
     const ready = !loading && !error && !!page && !!content
     // Share image follows the page's hero image; the breadcrumb (Home / category / tour) is only sent to search engines.
     const listedImage = page && (tours.find(tour => tour.externalTourId === page.externalTourId)?.imageUrl
       || tours.find(tour => tour.categoryKey === page.categoryKey)?.imageUrl)
-    setPageMetadata({ title: error === 'missing' ? c.missing : content?.title, description: content?.seoDescription, language, indexable: ready,
+    // A tour page with an English address tells search engines about both language versions.
+    const translated = page?.externalTourId && page.document.slugEn ? { tr: pagePath(page, 'tr'), en: pagePath(page, 'en') } : undefined
+    setPageMetadata({ title: error === 'missing' ? c.missing : content?.title, description: content?.seoDescription, language, indexable: ready, alternates: translated,
       image: page ? resolvePageImage(page.document.heroImageUrl || listedImage || categoryImages[page.categoryKey]) : undefined,
       jsonLd: ready ? { '@context': 'https://schema.org', '@graph': [breadcrumbSchema([{ name: c.home, path: '/' },
         ...(page.externalTourId ? [{ name: categoryLabels[page.categoryKey][language], path: categoryPath(page.categoryKey) }] : []),
-        { name: content.title, path: pagePath(page) }])] } : undefined })
+        { name: content.title, path: pagePath(page, language) }])] } : undefined })
   }, [page, tours, language, loading, error, c.missing, c.home])
   useEffect(() => {
     if (!selected) return
@@ -109,9 +116,9 @@ function TourPageBody({ pageKey, address, language }: { pageKey: string | null; 
         <div className="tour-page-related__heading"><div><span className="tour-page-eyebrow"><Ticket size={16} />PEREME TOURS</span><h2>{page.document[language].toursHeading}</h2></div><p>{c.live}</p></div>
         {catalogLoading ? <p role="status">{c.loading}</p> : catalogError ? <div className="tour-page-state"><p>{c.error}</p><button className="tour-page-button" type="button" onClick={retry}>{c.retry}</button></div>
           : related.length === 0 ? <p>{page.externalTourId ? c.relatedEmpty : c.empty}</p> : <div className="tour-page-tour-grid">{related.map(tour => <article className="tour-page-tour-card" key={tour.externalTourId}>
-            <Link to={tourPath(tour.externalTourId, tour.slug)} aria-label={`${c.details}: ${tourTitle(tour, language)}`}><img src={resolvePageImage(tour.imageUrl || categoryImages[tour.categoryKey])} alt="" loading="lazy" /></Link>
-            <div><h3><Link to={tourPath(tour.externalTourId, tour.slug)}>{tourTitle(tour, language)}</Link></h3><p>{(language === 'tr' ? tour.descriptionTr : tour.descriptionEn) || c.live}</p>
-              <div className="tour-page-tour-card__actions"><Link to={tourPath(tour.externalTourId, tour.slug)}>{c.details}<ArrowRight size={16} /></Link><button type="button" onClick={() => openTour(tour)}>{c.booking}<Ticket size={16} /></button></div>
+            <Link to={tourPath(tour.externalTourId, tour, language)} aria-label={`${c.details}: ${tourTitle(tour, language)}`}><img src={resolvePageImage(tour.imageUrl || categoryImages[tour.categoryKey])} alt="" loading="lazy" /></Link>
+            <div><h3><Link to={tourPath(tour.externalTourId, tour, language)}>{tourTitle(tour, language)}</Link></h3><p>{(language === 'tr' ? tour.descriptionTr : tour.descriptionEn) || c.live}</p>
+              <div className="tour-page-tour-card__actions"><Link to={tourPath(tour.externalTourId, tour, language)}>{c.details}<ArrowRight size={16} /></Link><button type="button" onClick={() => openTour(tour)}>{c.booking}<Ticket size={16} /></button></div>
             </div>
           </article>)}</div>}
       </div></section>
@@ -120,13 +127,27 @@ function TourPageBody({ pageKey, address, language }: { pageKey: string | null; 
   </>
 }
 
-export default function TourPage() {
+export default function TourPage({ english = false }: { english?: boolean }) {
   const { categorySlug, tourId } = useParams()
+  const navigate = useNavigate()
+  // The page this route loaded, kept with the key it was asked by so a previous page's data is never used.
+  const [loaded, setLoaded] = useState<{ key: string; page: TourPageItem } | null>(null)
+  const onLoad = useCallback((key: string, page: TourPageItem) => setLoaded({ key, page }), [])
   const category = tourCategories.find(key => categorySlugs[key] === categorySlug)
   const id = tourId && /^[1-9]\d*$/.test(tourId) && Number(tourId) <= 2147483647 ? Number(tourId) : null
   // /tur/{number} is the tour with that number; anything else there is a tour page's readable address.
   // An address is asked for on its own API route: it may spell like a service page's key ("sunset", "daytime").
   const address = !category && !id && tourId && isTourSlug(tourId) ? tourId : null
-  const key = category || (id ? `tour-${id}` : address ? `by-address/${address}` : null)
-  return <PublicPageLayout>{language => <TourPageBody key={key ?? 'missing'} pageKey={key} address={address} language={language} />}</PublicPageLayout>
+  const key = category || (id ? `tour-${id}` : address ? `by-address/${address}${english ? '?language=en' : ''}` : null)
+  // A tour page with an English address has one address per language: the address decides the language and the
+  // language switch moves between the two. Every other page shows both languages at one address, as the visitor chose.
+  const page = loaded && loaded.key === key ? loaded.page : null
+  const fixed = english ? 'en' : page?.externalTourId && page.document.slugEn ? 'tr' : undefined
+  const switchLanguage = (next: TourLanguage) => {
+    localStorage.setItem('pereme-language', next)
+    navigate(page?.externalTourId ? tourPath(page.externalTourId, page.document, next) : '/')
+  }
+  return <PublicPageLayout language={fixed} onLanguageChange={fixed ? switchLanguage : undefined}>
+    {language => <TourPageBody key={key ?? 'missing'} pageKey={key} address={address} english={english} language={language} onLoad={onLoad} />}
+  </PublicPageLayout>
 }

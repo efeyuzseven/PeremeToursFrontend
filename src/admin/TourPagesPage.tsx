@@ -20,7 +20,9 @@ const copy = {
     unsaved: 'Kaydedilmemiş değişiklikler', confirm: 'Kaydedilmemiş değişiklikler var. Sayfayı değiştirmek istiyor musunuz?',
     hero: 'Kapak alanı', cover: 'Tam genişlik kapak', split: 'Görsel / metin yan yana', layout: 'Kapak düzeni', image: 'Kapak görseli',
     choose: 'Görsel yükle', imageHint: 'JPG, PNG veya WebP · en fazla 8 MB', url: 'Görsel bağlantısı', default: 'Varsayılan görsel',
-    slug: 'Sayfa bağlantısı', slugHint: (id: number) => `Küçük harf, rakam ve tire kullanılır. Boş bırakırsanız sayfa tur numarasıyla açılır (pereme.com.tr/tur/${id}). Bağlantıyı değiştirdiğinizde numaralı adres yeni adrese yönlendirilir.`,
+    slug: 'Sayfa bağlantısı (Türkçe)', slugEn: 'Sayfa bağlantısı (İngilizce)',
+    slugEnHint: 'İngilizce sayfanın kendi adresi. Boş bırakırsanız İngilizce sayfa da Türkçe bağlantıdan açılır. Doldurursanız site İngilizceyken tur bu adresten açılır ve dil düğmesi iki adres arasında geçiş yapar.',
+    slugHint: (id: number) => `Küçük harf, rakam ve tire kullanılır. Boş bırakırsanız sayfa tur numarasıyla açılır (pereme.com.tr/tur/${id}). Bağlantıyı değiştirdiğinizde numaralı adres yeni adrese yönlendirilir.`,
     slugFromTitle: 'Başlıktan üret', slugDigits: 'Sayfa bağlantısı yalnızca rakamlardan oluşamaz.',
     slides: 'Kayan kapak görselleri', slidesHint: 'Buraya görsel eklerseniz kapak alanı kayan görsele (slider) dönüşür: önce kapak görseli, sonra bu görseller sırayla gösterilir. En fazla 8 görsel.',
     eyebrow: 'Üst etiket', heading: 'Başlık', intro: 'Giriş açıklaması', booking: 'Rezervasyon butonu', related: 'İlgili turlar başlığı', seo: 'Arama motoru açıklaması',
@@ -51,7 +53,9 @@ const copy = {
     unsaved: 'Unsaved changes', confirm: 'You have unsaved changes. Do you want to switch pages?',
     hero: 'Hero section', cover: 'Full-width cover', split: 'Image / text side by side', layout: 'Hero layout', image: 'Cover image',
     choose: 'Upload image', imageHint: 'JPG, PNG or WebP · maximum 8 MB', url: 'Image URL', default: 'Default image',
-    slug: 'Page address', slugHint: (id: number) => `Lowercase letters, digits and hyphens. Leave empty to keep the tour number (pereme.com.tr/tur/${id}). After a change the numbered address redirects to the new one.`,
+    slug: 'Page address (Turkish)', slugEn: 'Page address (English)',
+    slugEnHint: 'The own address of the English page. Leave empty to show the English page at the Turkish address. When set, the tour opens here while the site is in English and the language switch moves between the two addresses.',
+    slugHint: (id: number) => `Lowercase letters, digits and hyphens. Leave empty to keep the tour number (pereme.com.tr/tur/${id}). After a change the numbered address redirects to the new one.`,
     slugFromTitle: 'Create from title', slugDigits: 'The page address cannot be digits only.',
     slides: 'Sliding cover images', slidesHint: 'Add images here to turn the hero into a slider: the cover image comes first, then these images in order. Up to 8 images.',
     eyebrow: 'Eyebrow', heading: 'Title', intro: 'Introduction', booking: 'Booking button', related: 'Related tours heading', seo: 'Search engine description',
@@ -244,9 +248,10 @@ export default function TourPagesPage() {
     setSaving(true); setError(''); setSuccess('')
     try {
       const slug = selected.externalTourId ? slugify(document.slug ?? '') || null : null
-      if (slug && /^\d+$/.test(slug)) { setError(c.slugDigits); return }
+      const slugEn = selected.externalTourId ? slugify(document.slugEn ?? '') || null : null
+      if ([slug, slugEn].some(value => value && /^\d+$/.test(value))) { setError(c.slugDigits); return }
       // Maps with neither pins nor a link are dropped; a map's empty link is sent as "no link" (the server refuses an empty one).
-      const body = { ...document, slug, sections: document.sections.filter(section => section.type !== 'map' || section.mapPoints?.length || section.mapUrl?.trim())
+      const body = { ...document, slug, slugEn, sections: document.sections.filter(section => section.type !== 'map' || section.mapPoints?.length || section.mapUrl?.trim())
         .map(section => section.type === 'map' ? { ...section, mapUrl: section.mapUrl?.trim() || null } : section) }
       const updated = await apiRequest<TourPageItem>(`/api/v1/admin/tour-pages/${selected.key}`, { method: 'PUT', token: session!.accessToken, body })
       setPages(current => current.map(page => page.key === updated.key ? updated : page))
@@ -278,11 +283,12 @@ export default function TourPagesPage() {
           <div className="tour-page-editor-grid"><label>{c.layout}<select value={document.heroLayout} onChange={event => change(current => ({ ...current, heroLayout: event.target.value as TourPageDocument['heroLayout'] }))}><option value="cover">{c.cover}</option><option value="split">{c.split}</option></select></label>
             <label>{c.eyebrow}<input maxLength={100} value={document[editLanguage].eyebrow} onChange={event => change(current => ({ ...current, [editLanguage]: { ...current[editLanguage], eyebrow: event.target.value } }))} /></label>
             <label className="field-wide">{c.heading}<input maxLength={200} value={document[editLanguage].title} onChange={event => change(current => ({ ...current, [editLanguage]: { ...current[editLanguage], title: event.target.value } }))} /></label>
-            {selected.externalTourId && <div className="tour-page-editor-slug field-wide"><label htmlFor="tour-page-slug">{c.slug}</label>
-              <div><span>pereme.com.tr/tur/</span><input id="tour-page-slug" maxLength={120} value={document.slug ?? ''} placeholder={String(selected.externalTourId)} spellCheck={false} autoCapitalize="none"
-                onChange={event => { const value = typedSlug(event.target.value); change(current => ({ ...current, slug: value || null })) }} />
-                <button type="button" onClick={() => change(current => ({ ...current, slug: slugify(current.tr.title) || null }))}>{c.slugFromTitle}</button></div>
-              <small>{c.slugHint(selected.externalTourId)}</small></div>}
+            {/* Both addresses are always shown, whichever language is being edited; each is created from its own language's title. */}
+            {selected.externalTourId && (['slug', 'slugEn'] as const).map(field => <div className="tour-page-editor-slug field-wide" key={field}><label htmlFor={`tour-page-${field}`}>{c[field]}</label>
+              <div><span>{field === 'slug' ? 'pereme.com.tr/tur/' : 'pereme.com.tr/en/tour/'}</span><input id={`tour-page-${field}`} maxLength={120} value={document[field] ?? ''} placeholder={field === 'slug' ? String(selected.externalTourId) : undefined} spellCheck={false} autoCapitalize="none"
+                onChange={event => { const value = typedSlug(event.target.value); change(current => ({ ...current, [field]: value || null })) }} />
+                <button type="button" onClick={() => change(current => ({ ...current, [field]: slugify(current[field === 'slug' ? 'tr' : 'en'].title) || null }))}>{c.slugFromTitle}</button></div>
+              <small>{field === 'slug' ? c.slugHint(selected.externalTourId!) : c.slugEnHint}</small></div>)}
             <label className="field-wide">{c.intro}<textarea rows={4} maxLength={3000} value={document[editLanguage].intro} onChange={event => change(current => ({ ...current, [editLanguage]: { ...current[editLanguage], intro: event.target.value } }))} /></label>
             <label>{c.booking}<input maxLength={80} value={document[editLanguage].bookingLabel} onChange={event => change(current => ({ ...current, [editLanguage]: { ...current[editLanguage], bookingLabel: event.target.value } }))} /></label>
             <label>{c.related}<input maxLength={200} value={document[editLanguage].toursHeading} onChange={event => change(current => ({ ...current, [editLanguage]: { ...current[editLanguage], toursHeading: event.target.value } }))} /></label>

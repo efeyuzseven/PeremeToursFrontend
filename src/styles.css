@@ -1851,7 +1851,11 @@ h2 em {
   height: 31px;
   margin: 40px 0 42px;
   color: var(--coral);
+  transition: color 250ms ease;
 }
+
+/* The hovered card takes the icon's own colour as its background, so the icon turns white to stay visible. */
+.benefit-grid article:hover > svg { color: #fff; }
 
 .benefit-grid h3 {
   margin: 0 0 12px;

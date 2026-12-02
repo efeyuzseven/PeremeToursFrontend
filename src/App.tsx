@@ -697,7 +697,7 @@ function App() {
         </div>
       </section>}
 
-      {!hidden('final') && <section className="final-cta"><div className="final-cta__image" style={{ backgroundImage: `linear-gradient(rgba(7,27,53,.48), rgba(7,27,53,.72))${finalImage ? `, url("${finalImage}")` : ''}`,...(position('final') ? { backgroundPosition: position('final') } : {}) }} /><div className="final-cta__rings" aria-hidden="true"><span /><span /><span /></div><div className="shell final-cta__content"><p>{page?.final.pre ?? c.final.pre}</p><h2>{page?.final.title ?? c.final.title}</h2><button className="button button--coral" type="button" onClick={() => openBooking()}>{page?.final.action ?? c.final.action} <ArrowRight size={19} /></button></div></section>}
+      {!hidden('final') && <section className="final-cta"><div className="final-cta__image" style={{ backgroundImage: `var(--final-cta-shade)${finalImage ? `, url("${finalImage}")` : ''}`,...(position('final') ? { backgroundPosition: position('final') } : {}) }} /><div className="final-cta__rings" aria-hidden="true"><span /><span /><span /></div><div className="shell final-cta__content"><p>{page?.final.pre ?? c.final.pre}</p><h2>{page?.final.title ?? c.final.title}</h2><button className="button button--coral" type="button" onClick={() => openBooking()}>{page?.final.action ?? c.final.action} <ArrowRight size={19} /></button></div></section>}
 
       <SiteFooter language={language} texts={page?.texts ?? null} />
 

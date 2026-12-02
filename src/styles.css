@@ -2048,6 +2048,8 @@ h2 em {
 }
 
 .final-cta {
+  /* Dark layer over the photo; App.tsx puts it in front of the picture. */
+  --final-cta-shade: linear-gradient(rgba(7,27,53,.48), rgba(7,27,53,.72));
   position: relative;
   min-height: 510px;
   display: grid;
@@ -2062,7 +2064,7 @@ h2 em {
   position: absolute;
   inset: 0;
   /* The photo layer is added inline once the admin-managed content has loaded. */
-  background: linear-gradient(rgba(7,27,53,.48), rgba(7,27,53,.72)) center 54%/cover;
+  background: var(--final-cta-shade) center 54%/cover;
   transition: transform 2s ease;
 }
 
@@ -2540,9 +2542,15 @@ footer {
   .story-collage__small { height: 190px; }
   .story-collage__note { display: none; }
   .testimonial__nav { margin-top: 38px; }
-  .final-cta { min-height: 430px; }
-  .final-cta p { font-size: 20px; }
-  .final-cta h2 { font-size: 50px; }
+  /* On phones the banner text is small and sits at the bottom of the picture: only the bottom is darkened behind
+     it, so the rest of the picture stays clear. */
+  .final-cta { --final-cta-shade: linear-gradient(180deg, rgba(7,27,53,.08) 0%, rgba(7,27,53,.12) 42%, rgba(7,27,53,.78) 78%, rgba(7,27,53,.94) 100%); min-height: 430px; place-items: end center; }
+  .final-cta__rings { display: none; }
+  .final-cta__content { padding-bottom: 26px; text-shadow: 0 1px 10px rgba(7,27,53,.75); }
+  .final-cta p { margin-bottom: 3px; font-size: 14px; }
+  .final-cta h2 { margin-bottom: 14px; font-size: 26px; line-height: 1.12; letter-spacing: -.03em; }
+  .final-cta .button { min-height: 40px; padding: 0 18px; gap: 10px; font-size: 12px; }
+  .final-cta .button svg { width: 16px; height: 16px; }
   .footer__top { grid-template-columns: 1fr; padding: 44px 0 36px; }
   .footer__links { grid-template-columns: 1fr 1fr; row-gap: 30px; }
   .footer__bottom { padding: 25px 0; flex-wrap: wrap; gap: 14px; }
@@ -2601,8 +2609,8 @@ footer {
   .story-collage__small { height: 160px; border-width: 7px; }
   .testimonial blockquote { font-size: 25px; }
   .final-cta { min-height: 390px; }
-  .final-cta p { font-size: 18px; }
-  .final-cta h2 { font-size: 44px; }
+  .final-cta p { font-size: 13px; }
+  .final-cta h2 { font-size: 23px; }
   .footer__top { padding: 38px 0 30px; gap: 32px; }
   .footer__links { gap: 30px 18px; }
   .footer__bottom { align-items: flex-start; flex-direction: column; }

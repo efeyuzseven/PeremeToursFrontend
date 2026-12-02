@@ -151,6 +151,9 @@ export const tourDetailsTemplate: Record<TourLanguage, string> = {
   tr: '## İlgi çekici noktalar\n- Birinci madde\n- İkinci madde\n\n## Tam açıklama\nTurun açıklamasını buraya yazın.\n\n## Dahil olanlar\n+ Dahil olan bir şey\nx Dahil olmayan bir şey\n\n## Kimler için uygun değil\n- Tekerlekli sandalye kullananlar',
   en: '## Highlights\n- First item\n- Second item\n\n## Full description\nWrite the tour description here.\n\n## Includes\n+ Something included\nx Something not included\n\n## Not suitable for\n- Wheelchair users',
 }
+// Google Maps directions from wherever the visitor is to a map point (opens the app on phones).
+export const directionsUrl = (point: Pick<TourPageMapPoint, 'latitude' | 'longitude'>) =>
+  `https://www.google.com/maps/dir/?api=1&destination=${point.latitude},${point.longitude}`
 export const categoryPath = (category: TourCategory) => `/turlar/${categorySlugs[category]}`
 // A tour detail page's address: the English one when English is asked for and the page has it, otherwise the
 // Turkish one (the readable address, or the tour number without one).

@@ -1,6 +1,6 @@
-import { ArrowRight, Check, MapPin, Waves, X } from 'lucide-react'
+import { ArrowRight, Check, MapPin, Navigation, Waves, X } from 'lucide-react'
 import { lazy, Suspense, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { bookingNotesFor, categoryImages, isGoogleMapEmbed, isHtmlDetails, mapSlots, parseTourDetails, pointName, pointNote, resolvePageImage, tourDetailsFor,
+import { bookingNotesFor, categoryImages, directionsUrl, isGoogleMapEmbed, isHtmlDetails, mapSlots, parseTourDetails, pointName, pointNote, resolvePageImage, tourDetailsFor,
   type TourDetailRow, type TourLanguage, type TourPageItem, type TourPageSection } from '../content/tour-pages'
 import { sanitizeHtml } from '../lib/html'
 import '../pages/tour-pages.css'
@@ -9,8 +9,8 @@ import { TourGallery } from './TourGallery'
 import { TourHero } from './TourHero'
 
 const copy = {
-  tr: { more: 'Daha fazlasını gör', less: 'Daha az göster' },
-  en: { more: 'See more', less: 'See less' },
+  tr: { more: 'Daha fazlasını gör', less: 'Daha az göster', directions: 'Yol tarifi al', directionsTo: (name: string) => `${name} için Google Haritalar’da yol tarifi al` },
+  en: { more: 'See more', less: 'See less', directions: 'Get directions', directionsTo: (name: string) => `Get directions to ${name} in Google Maps` },
 }
 
 // Admin-written HTML is sanitized before rendering: no scripts, event handlers, forms, frames or page-wide <style> blocks.
@@ -70,11 +70,14 @@ function MapRow({ section, title, language }: { section: TourPageSection; title:
         {section[language].body && <p className="tour-detail-body">{section[language].body}</p>}
         {points.length > 0 && <ol className={route ? 'tour-route' : 'tour-places'}>{points.map((point, index) => <li key={index}>
           <span className={`tour-map-pin${index === 0 ? ' is-first' : ''}`} aria-hidden="true">{route ? index + 1 : <MapPin size={15} />}</span>
-          <div><strong>{pointName(point, language)}</strong>{pointNote(point, language) && <small>{pointNote(point, language)}</small>}</div>
+          <div><strong>{pointName(point, language)}</strong>{pointNote(point, language) && <small>{pointNote(point, language)}</small>}
+            {/* Places the visitor has to reach get a Google Maps directions link; a route's stops do not. */}
+            {!route && <a className="tour-place-directions" href={directionsUrl(point)} target="_blank" rel="noopener noreferrer" aria-label={copy[language].directionsTo(pointName(point, language))}><Navigation size={14} />{copy[language].directions}</a>}
+          </div>
         </li>)}</ol>}
       </div>
       {points.length > 0
-        ? <Suspense fallback={<div className="tour-map" />}><TourMap points={points} route={route} language={language} /></Suspense>
+        ? <Suspense fallback={<div className="tour-map" />}><TourMap points={points} route={route} places={!route} language={language} /></Suspense>
         : <iframe src={section.mapUrl!} title={title} loading="lazy" referrerPolicy="no-referrer-when-downgrade" allowFullScreen />}
     </div>
   </section>

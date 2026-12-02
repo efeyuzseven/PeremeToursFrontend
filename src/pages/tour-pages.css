@@ -63,6 +63,16 @@
 .tour-map__recenter { position: absolute; z-index: 500; top: 12px; left: 50%; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border: 0; border-radius: 20px; color: #fff; background: var(--navy); box-shadow: 0 4px 14px rgba(7,27,53,.25); font-size: 12px; font-weight: 800; transform: translateX(-50%); }
 .tour-map-pin { display: grid; place-items: center; width: 30px; height: 30px; border: 3px solid #fff; border-radius: 50%; color: #fff; background: var(--navy); box-shadow: 0 3px 10px rgba(7,27,53,.3); font: 800 12px/1 'DM Sans', sans-serif; }
 .tour-map-pin.is-first { background: var(--blue); }
+/* A place the visitor comes to: a location marker instead of a number. */
+.tour-map-place { display: grid; place-items: center; width: 34px; height: 34px; border: 3px solid #fff; border-radius: 50%; color: #fff; background: var(--blue); box-shadow: 0 3px 12px rgba(7,27,53,.35); cursor: pointer; }
+.tour-map-popup { display: grid; gap: 6px; min-width: 150px; font: 13px/1.4 'DM Sans', sans-serif; }
+.tour-map-popup strong { color: var(--navy); overflow-wrap: anywhere; }
+.tour-map-popup a, .tour-place-directions { display: inline-flex; align-items: center; gap: 7px; justify-self: start; padding: 7px 13px; border-radius: 20px; color: #fff; background: var(--blue); font-size: 12px; font-weight: 700; text-decoration: none; transition: background .2s ease; }
+.tour-map-popup a:hover, .tour-place-directions:hover { background: var(--navy); }
+/* Leaflet colours every link inside the map; the popup button keeps its white text. */
+.leaflet-container .tour-map-popup a { color: #fff; }
+.tour-place-directions { margin-top: 8px; }
+.tour-place-directions:focus-visible { outline: 2px solid var(--sea); outline-offset: 2px; }
 .tour-route, .tour-places { display: grid; padding: 0; margin: 0; list-style: none; }
 .tour-detail-body + .tour-route, .tour-detail-body + .tour-places { margin-top: 18px; }
 .tour-route li, .tour-places li { position: relative; display: grid; grid-template-columns: 30px minmax(0, 1fr); align-items: start; gap: 14px; padding-bottom: 20px; }

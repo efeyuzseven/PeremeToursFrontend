@@ -2,6 +2,7 @@ import { Accessibility, ALargeSmall, Contrast, Link2, Mail, MoveHorizontal, Paus
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useLocation } from 'react-router-dom'
+import ChatAssistant from './ChatAssistant'
 import ContactForm from './ContactForm'
 import './floating-support.css'
 
@@ -89,6 +90,7 @@ export default function FloatingSupport() {
       <button className="pereme-ship-action pereme-ship-action--contact" type="button" aria-label={c.openContact} title={c.contact} aria-haspopup="dialog" aria-expanded={currentPanel === 'contact'} onClick={(event) => { trigger.current = event.currentTarget; setPanel({ type: 'contact', path: location.pathname }) }}><Mail aria-hidden="true" /><span>{c.contact}</span></button>
       <button className="pereme-ship-action pereme-ship-action--accessibility" type="button" aria-label={c.openAccessibility} title={c.accessibility} aria-haspopup="dialog" aria-expanded={currentPanel === 'accessibility'} onClick={(event) => { trigger.current = event.currentTarget; setPanel({ type: 'accessibility', path: location.pathname }) }}><Accessibility aria-hidden="true" /><span>{c.accessibility}</span></button>
     </div>}
+    <ChatAssistant language={language} hidden={overlay || !!currentPanel} />
     {currentPanel && <SupportPanel title={currentPanel === 'contact' ? c.contactTitle : c.settingsTitle} intro={currentPanel === 'contact' ? c.contactIntro : c.settingsIntro} closeLabel={c.close} onClose={close} returnFocus={trigger}>
       {currentPanel === 'contact' ? <>
         <ContactForm language={language} />

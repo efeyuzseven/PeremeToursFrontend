@@ -1,0 +1,50 @@
+/* Koçi chat window: above the support ship on wide screens, almost the whole screen on phones. */
+.koci-chat { position: fixed; z-index: 90; right: max(16px, env(safe-area-inset-right)); bottom: calc(max(14px, env(safe-area-inset-bottom)) + 86px); display: grid; grid-template-rows: auto minmax(0,1fr) auto auto; width: min(390px, calc(100vw - 32px)); height: min(620px, calc(100dvh - 124px)); overflow: hidden; border: 1px solid rgba(106,157,210,.35); border-radius: 20px; color: #071b35; background: #fff; box-shadow: 0 28px 80px rgba(7,27,53,.3); font-family: 'DM Sans',sans-serif; animation: koci-chat-in .2s ease-out; }
+.koci-chat[hidden] { display: none; }
+@keyframes koci-chat-in { from { opacity: 0; transform: translateY(12px) scale(.98); } to { opacity: 1; transform: none; } }
+.koci-chat__header { display: grid; grid-template-columns: auto minmax(0,1fr) auto auto; align-items: center; gap: 10px; padding: 14px; color: #fff; background: linear-gradient(135deg,#071b35,#1f478c); }
+.koci-chat__mark { width: 40px; height: 40px; border: 2px solid rgba(255,255,255,.8); }
+.koci-chat__header > div { display: grid; gap: 3px; min-width: 0; }
+.koci-chat__header strong { overflow: hidden; font: 700 14px/1.25 'Manrope',sans-serif; text-overflow: ellipsis; white-space: nowrap; }
+.koci-chat__header span { display: flex; align-items: center; gap: 6px; color: rgba(255,255,255,.78); font-size: 11px; }
+.koci-chat__header span i { width: 7px; height: 7px; border-radius: 50%; background: #54d68a; box-shadow: 0 0 0 3px rgba(84,214,138,.16); }
+.koci-chat__header button { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; color: #fff; background: rgba(255,255,255,.12); cursor: pointer; }
+.koci-chat__header button:hover { background: rgba(255,255,255,.24); }
+.koci-chat__header button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.koci-chat__messages { min-height: 0; padding: 18px 14px; overflow-y: auto; overscroll-behavior: contain; background: linear-gradient(180deg,#f3f7fc,#fff 40%); scrollbar-color: #b9c8d7 transparent; scrollbar-width: thin; }
+.koci-chat__message { display: flex; align-items: flex-end; gap: 8px; margin-bottom: 14px; }
+.koci-chat__message.is-user { justify-content: flex-end; padding-left: 42px; }
+.koci-chat__message.is-assistant { padding-right: 22px; }
+.koci-chat__avatar { width: 30px; height: 30px; border: 1px solid #dbe6ef; }
+.koci-chat__bubble { min-width: 0; padding: 10px 13px; border: 1px solid #dfe7ef; border-radius: 14px 14px 14px 4px; color: #23364d; background: #fff; box-shadow: 0 5px 16px rgba(7,27,53,.06); font-size: 13.5px; line-height: 1.55; overflow-wrap: anywhere; white-space: pre-wrap; }
+.koci-chat__message.is-user .koci-chat__bubble { border-color: #1f478c; border-radius: 14px 14px 4px 14px; color: #fff; background: #1f478c; box-shadow: 0 7px 18px rgba(7,27,53,.17); }
+.koci-chat__message.is-error .koci-chat__bubble { border-color: #f1c8c8; color: #8b2f2f; background: #fff6f6; }
+.koci-chat-answer { display: grid; gap: 8px; white-space: normal; }
+.koci-chat-answer p { margin: 0; }
+.koci-chat-answer ul, .koci-chat-answer ol { display: grid; gap: 7px; margin: 0; padding-inline-start: 20px; }
+.koci-chat-answer ul { list-style: disc; }
+.koci-chat-answer ol { list-style: decimal; }
+.koci-chat-answer li::marker { color: #1f478c; font-weight: 700; }
+.koci-chat-answer strong { color: #071b35; font-weight: 700; }
+.koci-chat-link { display: inline-flex; align-items: center; justify-content: center; min-height: 28px; margin: 3px 2px; padding: 5px 13px; border-radius: 999px; color: #fff; background: #1f478c; font-size: 12.5px; font-weight: 700; line-height: 1.2; text-decoration: none; }
+.koci-chat-link:hover { color: #fff; background: #071b35; }
+.koci-chat-link:focus-visible { outline: 2px solid #6a9dd2; outline-offset: 2px; }
+.koci-chat__typing { display: flex; align-items: center; justify-content: center; gap: 4px; min-width: 52px; min-height: 40px; }
+.koci-chat__typing i { width: 6px; height: 6px; border-radius: 50%; background: #8aa0b4; animation: koci-chat-typing 1s infinite ease-in-out; }
+.koci-chat__typing i:nth-child(2) { animation-delay: .14s; }
+.koci-chat__typing i:nth-child(3) { animation-delay: .28s; }
+@keyframes koci-chat-typing { 0%, 60%, 100% { opacity: .35; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-3px); } }
+.koci-chat__composer { display: grid; grid-template-columns: minmax(0,1fr) 44px; align-items: end; gap: 8px; padding: 11px 12px 8px; border-top: 1px solid rgba(7,27,53,.1); background: #fff; }
+/* 16px keeps iPhones from zooming the page when the field is tapped. */
+.koci-chat__composer textarea { width: 100%; min-height: 44px; max-height: 110px; padding: 11px 12px; overflow-y: auto; border: 1px solid #cad7e3; border-radius: 12px; outline: 0; color: #071b35; background: #f9fbfd; font: 16px/1.35 'DM Sans',sans-serif; resize: none; field-sizing: content; }
+.koci-chat__composer textarea:focus { border-color: #1f478c; box-shadow: 0 0 0 3px rgba(31,71,140,.12); }
+.koci-chat__composer button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 12px; color: #fff; background: #1f478c; cursor: pointer; }
+.koci-chat__composer button:hover:not(:disabled) { background: #071b35; }
+.koci-chat__composer button:disabled { opacity: .45; cursor: not-allowed; }
+.koci-chat__composer button:focus-visible { outline: 2px solid #6a9dd2; outline-offset: 2px; }
+.koci-chat__disclaimer { margin: 0; padding: 0 14px 10px; color: #7b8a9a; background: #fff; font-size: 10px; line-height: 1.4; text-align: center; }
+@media (max-width: 640px) {
+  .koci-chat { inset: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left)); width: auto; height: auto; border-radius: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .koci-chat, .koci-chat__typing i { animation: none; } }
+html[data-pereme-a11y-pausemotion] .koci-chat, html[data-pereme-a11y-pausemotion] .koci-chat__typing i { animation: none; }

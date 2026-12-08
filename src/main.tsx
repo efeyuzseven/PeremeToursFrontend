@@ -28,6 +28,8 @@ const FeedbackPage = lazy(() => import('./admin/FeedbackPage'))
 // eslint-disable-next-line react-refresh/only-export-components
 const AnnouncementsPage = lazy(() => import('./admin/AnnouncementsPage'))
 // eslint-disable-next-line react-refresh/only-export-components
+const ContactContentPage = lazy(() => import('./admin/ContactContentPage'))
+// eslint-disable-next-line react-refresh/only-export-components
 const ContentPagesAdminPage = lazy(() => import('./admin/ContentPagesAdminPage'))
 // eslint-disable-next-line react-refresh/only-export-components
 const AccountPage = lazy(() => import('./pages/AccountPage'))
@@ -82,6 +84,7 @@ createRoot(container).render(
               <Route path="tour-contents" element={<TourContentsPage />} />
               <Route path="tour-pages" element={<TourPagesPage />} />
               <Route path="site-content" element={<SiteContentPage />} />
+              <Route path="contact-page" element={<Suspense fallback={pageFallback}><ContactContentPage /></Suspense>} />
               <Route path="announcements" element={<Suspense fallback={<div className="site-content-loading"><span className="button-spinner" /></div>}><AnnouncementsPage /></Suspense>} />
               <Route path="blog" element={<Suspense fallback={pageFallback}><ContentPagesAdminPage key="blog" kind="blog" /></Suspense>} />
               <Route path="pages" element={<Suspense fallback={pageFallback}><ContentPagesAdminPage key="page" kind="page" /></Suspense>} />

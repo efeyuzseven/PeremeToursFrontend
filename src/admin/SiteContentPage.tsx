@@ -4,6 +4,7 @@ import { useOutletContext } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { homepageImages, homepageTextFields, normalizeHomepage, type HomepageContentDocument } from '../content/homepage'
 import { ApiError, apiBaseUrl, apiRequest, apiUpload } from '../lib/api'
+import { contactKeys } from '../lib/contact'
 import { setPageMetadata } from '../lib/site'
 import type { AdminLanguage } from './AdminLayout'
 
@@ -96,9 +97,11 @@ export default function SiteContentPage() {
     if (!content || busyRef.current) return
     busyRef.current = true; setSaving(true); setError(''); setSuccess('')
     try {
-      // Announcements are edited on their own page; keep the saved list instead of this page's copy.
+      // Announcements and the contact page are edited on their own pages; keep what is saved instead of this page's copy.
       const latest = await apiRequest<HomepageContentDocument>('/api/v1/admin/site-content/homepage', { token: session!.accessToken, cache: 'no-store' })
-      const next = { ...content, announcements: latest.announcements ?? [], instagramUrls: content.instagramUrls.map(url => url.trim()).filter(Boolean) }
+      const withSavedContact = (language: AdminLanguage) => ({ ...content[language], texts: { ...content[language].texts,
+        ...Object.fromEntries(contactKeys.filter(key => latest[language].texts?.[key] !== undefined).map(key => [key, latest[language].texts![key]])) } })
+      const next = { ...content, tr: withSavedContact('tr'), en: withSavedContact('en'), announcements: latest.announcements ?? [], instagramUrls: content.instagramUrls.map(url => url.trim()).filter(Boolean) }
       const updated = normalizeHomepage(await apiRequest<HomepageContentDocument>('/api/v1/admin/site-content/homepage', { method: 'PUT', token: session!.accessToken, body: next }))
       setContent(updated); setSavedSnapshot(JSON.stringify(updated)); setSuccess(c.saved)
     } catch (caught) { setError(caught instanceof ApiError ? caught.message : c.error) }

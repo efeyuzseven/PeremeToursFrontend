@@ -71,9 +71,14 @@
 .contact-cards > * > span { display: grid; place-items: center; width: 49px; height: 49px; margin-bottom: 29px; border-radius: 50%; color: var(--blue); background: rgba(106,157,210,.13); }
 .contact-cards > * > span svg { width: 20px; }
 .contact-cards small { display: block; margin-bottom: 8px; color: var(--sea); font-size: 9px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
-.contact-cards strong { display: block; color: var(--navy); font: 700 16px/1.4 'Manrope', sans-serif; }
+.contact-cards strong { display: block; color: var(--navy); font: 700 16px/1.4 'Manrope', sans-serif; overflow-wrap: anywhere; white-space: pre-line; }
 .contact-cards p { margin: 8px 0 0; color: rgba(7,27,53,.55); font-size: 12px; line-height: 1.6; }
 .contact-cards > a > svg { position: absolute; right: 27px; bottom: 27px; width: 18px; color: var(--sea); }
+/* Phone, WhatsApp and address cards are optional, so the grid follows the number of cards. */
+.contact-cards[data-count="3"], .contact-cards[data-count="5"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.contact-cards[data-count="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.contact-cards > a { padding-bottom: 58px; }
+[data-contact-pending] { visibility: hidden; }
 .contact-form-layout { display: grid; grid-template-columns: .8fr 1.2fr; gap: clamp(45px, 8vw, 110px); padding: 65px; border-radius: 22px; background: #fff; box-shadow: 0 18px 55px rgba(31,71,140,.055); }
 .contact-form-copy > span { color: var(--blue); font-size: 10px; font-weight: 800; letter-spacing: .18em; }
 .contact-form-copy h2 { margin: 14px 0 44px; font: 600 clamp(35px, 4vw, 52px)/1.08 'Manrope', sans-serif; letter-spacing: -.05em; }
@@ -148,6 +153,7 @@
   .info-menu-button { display: grid; }
   .info-mobile-menu { display: block; }
   .contact-form-layout { grid-template-columns: 1fr; padding: 45px; gap: 45px; }
+  .contact-cards[data-count] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .legal-document { padding-inline: 42px; }
 }
 
@@ -166,7 +172,7 @@
   .faq-answer > p { margin-left: 44px; margin-right: 20px; font-size: 13px; }
   .faq-contact { align-items: flex-start; flex-direction: column; padding: 27px 24px; }
   .faq-contact > a { width: 100%; justify-content: center; }
-  .contact-cards { grid-template-columns: 1fr; margin-top: -100px; }
+  .contact-cards, .contact-cards[data-count] { grid-template-columns: 1fr; margin-top: -100px; }
   .contact-cards > * { min-height: 225px; }
   .contact-form-layout { padding: 30px 20px; }
   .contact-form { grid-template-columns: 1fr; }

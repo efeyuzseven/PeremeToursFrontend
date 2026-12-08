@@ -1,4 +1,4 @@
-import { ArrowUpRight, CircleAlert, CircleHelp, FilePenLine, FileText, Globe2, Images, LayoutDashboard, LogOut, Megaphone, Menu, MessageSquare, Newspaper, ShipWheel, TicketCheck, UsersRound, X } from 'lucide-react'
+import { ArrowUpRight, CircleAlert, CircleHelp, FilePenLine, FileText, Globe2, Images, LayoutDashboard, LogOut, Mail, Megaphone, Menu, MessageSquare, Newspaper, ShipWheel, TicketCheck, UsersRound, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
@@ -25,6 +25,7 @@ export default function AdminLayout() {
     { section: 'tour-contents', icon: Images, label: c.tourContents },
     { section: 'tour-pages', icon: FilePenLine, label: language === 'tr' ? 'Tur Sayfaları' : 'Tour Pages' },
     { section: 'site-content', icon: FilePenLine, label: c.siteContent },
+    { section: 'contact-page', icon: Mail, label: language === 'tr' ? 'İletişim Sayfası' : 'Contact Page' },
     { section: 'announcements', icon: Megaphone, label: language === 'tr' ? 'Duyurular' : 'Announcements' },
     { section: 'blog', icon: Newspaper, label: 'Blog' },
     { section: 'pages', icon: FileText, label: language === 'tr' ? 'Sayfalar' : 'Pages' },

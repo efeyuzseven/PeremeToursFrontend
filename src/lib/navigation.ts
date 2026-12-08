@@ -35,18 +35,35 @@ export function useAnnouncementsAvailable() {
   return available
 }
 
-// The homepage's saved texts in one language (the footer uses them on every page); undefined until they arrive.
-// `skip` is for callers that already have the texts.
-export function useHomepageTexts(language: ContentLanguage, skip = false) {
-  const [content, setContent] = useState<HomepageContentDocument | null>(null)
+// The saved homepage document: undefined while it loads, null when it could not be loaded.
+function useHomepageDocument(skip = false) {
+  const [content, setContent] = useState<HomepageContentDocument | null>()
   useEffect(() => {
     if (skip) return
     let active = true
     homepageRequest ??= apiRequest<HomepageContentDocument>('/api/v1/site-content/homepage', { cache: 'no-store' }).catch(() => null)
-    void homepageRequest.then(result => { if (active && result) setContent(normalizeHomepage(result)) })
+    void homepageRequest.then(result => { if (active) setContent(result ? normalizeHomepage(result) : null) })
     return () => { active = false }
   }, [skip])
-  return content?.[language].texts
+  return content
+}
+
+// The homepage's saved texts in one language (the footer uses them on every page); undefined until they arrive.
+// `skip` is for callers that already have the texts.
+export function useHomepageTexts(language: ContentLanguage, skip = false) {
+  return useHomepageDocument(skip)?.[language].texts
+}
+
+// For pages that should not show a built-in text (an e-mail address, say) before the saved one. `ready` turns true
+// once the saved texts arrived, could not be loaded, or took longer than three seconds.
+export function useHomepageTextsWhenReady(language: ContentLanguage) {
+  const content = useHomepageDocument()
+  const [late, setLate] = useState(false)
+  useEffect(() => {
+    const timer = window.setTimeout(() => setLate(true), 3000)
+    return () => window.clearTimeout(timer)
+  }, [])
+  return { texts: content?.[language].texts, ready: content !== undefined || late }
 }
 
 // Standalone pages the admin chose to show in the footer.

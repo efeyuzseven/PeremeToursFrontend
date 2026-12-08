@@ -1,40 +1,48 @@
-import { ArrowRight, Camera, Clock3, Mail, MessageCircle } from 'lucide-react'
+import { ArrowRight, Camera, Clock3, Mail, MapPin, MessageCircle, MessageSquareText, Phone } from 'lucide-react'
 import { useEffect } from 'react'
 import PublicPageLayout, { type PublicLanguage } from './PublicPageLayout'
-import { INSTAGRAM_HANDLE, INSTAGRAM_PROFILE_URL, setPageMetadata } from '../lib/site'
+import { setPageMetadata } from '../lib/site'
+import { contactDefaults, instagramHandle, isContactEmail, isInstagramProfileUrl, mapsHref, phoneHref, whatsappHref } from '../lib/contact'
+import { useHomepageTextsWhenReady } from '../lib/navigation'
 import ContactForm from '../components/ContactForm'
 
-const copy = {
-  tr: {
-    eyebrow: 'İLETİŞİM', title: 'Aklında ne varsa,', accent: 'aynı teknedeyiz.',
-    description: 'Tur seçimi, rezervasyon veya yolculuğunla ilgili her konuda bize yaz. Ekibimiz en kısa sürede sana ulaşsın.',
-    emailTitle: 'E-posta', emailText: 'Rezervasyon ve genel sorular', socialTitle: 'Instagram', socialText: 'Boğaz’dan güncel anlar',
-    formEyebrow: 'BİZE YAZ', formTitle: 'Nasıl yardımcı olabiliriz?', hours: 'Yanıt süresi', hoursText: 'Mesajlara mümkün olan en kısa sürede dönüş yapıyoruz.',
-  },
-  en: {
-    eyebrow: 'CONTACT', title: 'Whatever is on your mind,', accent: 'we are in the same boat.',
-    description: 'Write to us about choosing a tour, your booking or your journey. Our team will get back to you as soon as possible.',
-    emailTitle: 'Email', emailText: 'Bookings and general questions', socialTitle: 'Instagram', socialText: 'Recent moments from the Bosphorus',
-    formEyebrow: 'WRITE TO US', formTitle: 'How can we help?', hours: 'Response time', hoursText: 'We reply to messages as soon as possible.',
-  },
+// Titles of the cards that only appear once the admin filled in their value.
+const cardTitles = {
+  tr: { phone: 'Telefon', whatsapp: 'WhatsApp', address: 'Adres' },
+  en: { phone: 'Phone', whatsapp: 'WhatsApp', address: 'Address' },
 }
 
 function ContactContent({ language }: { language: PublicLanguage }) {
-  const c = copy[language]
+  // The texts are managed on the admin "İletişim Sayfası" screen; the built-in ones are used when none can be loaded.
+  const { texts, ready } = useHomepageTextsWhenReady(language)
+  const defaults = contactDefaults[language]
+  const t = (key: string) => (texts?.[`contact.${key}`] ?? defaults[`contact.${key}`]).trim()
+  const description = t('description')
+  const email = isContactEmail(t('email')) ? t('email') : defaults['contact.email']
+  const instagram = isInstagramProfileUrl(t('instagramUrl')) ? t('instagramUrl') : defaults['contact.instagramUrl']
+  const phone = phoneHref(t('phone'))
+  const whatsapp = whatsappHref(t('whatsapp'))
+  const address = t('address')
+  const cardCount = 2 + [phone, whatsapp, address].filter(Boolean).length
+  // Saved texts replace the built-in ones a moment after the page opens; until then the texts stay invisible.
+  const pending = ready ? undefined : ''
 
   useEffect(() => {
-    setPageMetadata({ title: language === 'tr' ? 'İletişim' : 'Contact', description: c.description, language })
-  }, [language, c.description])
+    setPageMetadata({ title: language === 'tr' ? 'İletişim' : 'Contact', description, language })
+  }, [language, description])
 
   return <>
-    <section className="info-hero contact-hero"><div className="info-hero__rings" /><div className="shell"><span><MessageCircle /> {c.eyebrow}</span><h1>{c.title}<em>{c.accent}</em></h1><p>{c.description}</p></div></section>
+    <section className="info-hero contact-hero"><div className="info-hero__rings" /><div className="shell" data-contact-pending={pending}><span><MessageCircle /> {t('eyebrow')}</span><h1>{t('title')}<em>{t('accent')}</em></h1><p>{description}</p></div></section>
     <section className="contact-section"><div className="shell">
-      <div className="contact-cards">
-        <a href="mailto:merhaba@peremetours.com"><span><Mail /></span><small>{c.emailTitle}</small><strong>merhaba@peremetours.com</strong><p>{c.emailText}</p><ArrowRight /></a>
-        <a href={INSTAGRAM_PROFILE_URL} target="_blank" rel="noopener noreferrer"><span><Camera /></span><small>{c.socialTitle}</small><strong>{INSTAGRAM_HANDLE}</strong><p>{c.socialText}</p><ArrowRight /></a>
+      <div className="contact-cards" data-count={cardCount} data-contact-pending={pending}>
+        <a href={`mailto:${encodeURIComponent(email).replaceAll('%40', '@')}`}><span><Mail /></span><small>{t('emailTitle')}</small><strong>{email}</strong><p>{t('emailText')}</p><ArrowRight /></a>
+        {phone && <a href={phone}><span><Phone /></span><small>{cardTitles[language].phone}</small><strong>{t('phone')}</strong><p>{t('phoneText')}</p><ArrowRight /></a>}
+        {whatsapp && <a href={whatsapp} target="_blank" rel="noopener noreferrer"><span><MessageSquareText /></span><small>{cardTitles[language].whatsapp}</small><strong>{t('whatsapp')}</strong><p>{t('whatsappText')}</p><ArrowRight /></a>}
+        <a href={instagram} target="_blank" rel="noopener noreferrer"><span><Camera /></span><small>{t('socialTitle')}</small><strong>{instagramHandle(instagram)}</strong><p>{t('socialText')}</p><ArrowRight /></a>
+        {address && <a href={mapsHref(address)} target="_blank" rel="noopener noreferrer"><span><MapPin /></span><small>{cardTitles[language].address}</small><strong>{address}</strong><p>{t('addressText')}</p><ArrowRight /></a>}
       </div>
       <div className="contact-form-layout">
-        <div className="contact-form-copy"><span>{c.formEyebrow}</span><h2>{c.formTitle}</h2><div><Clock3 /><p><strong>{c.hours}</strong>{c.hoursText}</p></div></div>
+        <div className="contact-form-copy" data-contact-pending={pending}><span>{t('formEyebrow')}</span><h2>{t('formTitle')}</h2><div><Clock3 /><p><strong>{t('hours')}</strong>{t('hoursText')}</p></div></div>
         <ContactForm language={language} />
       </div>
     </div></section>

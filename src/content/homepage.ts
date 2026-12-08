@@ -103,6 +103,27 @@ export const homepageTextFields = [
   ['footer', 'footer.2.0', 'Yardım sütun başlığı', 'Support column title', 'Yardım', 'Support'],
   ['footer', 'footer.2.1', 'KVKK bağlantısı', 'KVKK link', 'KVKK Aydınlatma Metni', 'KVKK Notice'],
   ['footer', 'footer.2.2', 'Mesafeli satış sözleşmesi bağlantısı', 'Distance sales agreement link', 'Mesafeli Satış Sözleşmesi', 'Distance Sales Agreement'],
+  // The contact page (/iletisim), edited on its own admin screen. Phone, WhatsApp and address cards appear once filled in.
+  ['contact', 'contact.eyebrow', 'Üst etiket', 'Eyebrow', 'İLETİŞİM', 'CONTACT'],
+  ['contact', 'contact.title', 'Ana başlık', 'Main heading', 'Aklında ne varsa,', 'Whatever is on your mind,'],
+  ['contact', 'contact.accent', 'Vurgulu başlık', 'Accent heading', 'aynı teknedeyiz.', 'we are in the same boat.'],
+  ['contact', 'contact.description', 'Açıklama', 'Description', 'Tur seçimi, rezervasyon veya yolculuğunla ilgili her konuda bize yaz. Ekibimiz en kısa sürede sana ulaşsın.', 'Write to us about choosing a tour, your booking or your journey. Our team will get back to you as soon as possible.'],
+  ['contact', 'contact.emailTitle', 'Kart başlığı', 'Card title', 'E-posta', 'Email'],
+  ['contact', 'contact.email', 'E-posta adresi', 'Email address', 'merhaba@peremetours.com', 'merhaba@peremetours.com'],
+  ['contact', 'contact.emailText', 'Kart açıklaması', 'Card text', 'Rezervasyon ve genel sorular', 'Bookings and general questions'],
+  ['contact', 'contact.socialTitle', 'Kart başlığı', 'Card title', 'Instagram', 'Instagram'],
+  ['contact', 'contact.instagramUrl', 'Instagram profil bağlantısı', 'Instagram profile link', 'https://www.instagram.com/denturpereme/', 'https://www.instagram.com/denturpereme/'],
+  ['contact', 'contact.socialText', 'Kart açıklaması', 'Card text', 'Boğaz’dan güncel anlar', 'Recent moments from the Bosphorus'],
+  ['contact', 'contact.phone', 'Telefon numarası', 'Phone number', '', ''],
+  ['contact', 'contact.phoneText', 'Kart açıklaması', 'Card text', '', ''],
+  ['contact', 'contact.whatsapp', 'WhatsApp numarası', 'WhatsApp number', '', ''],
+  ['contact', 'contact.whatsappText', 'Kart açıklaması', 'Card text', '', ''],
+  ['contact', 'contact.address', 'Adres', 'Address', '', ''],
+  ['contact', 'contact.addressText', 'Kart açıklaması', 'Card text', '', ''],
+  ['contact', 'contact.formEyebrow', 'Üst etiket', 'Eyebrow', 'BİZE YAZ', 'WRITE TO US'],
+  ['contact', 'contact.formTitle', 'Başlık', 'Heading', 'Nasıl yardımcı olabiliriz?', 'How can we help?'],
+  ['contact', 'contact.hours', 'Yanıt süresi başlığı', 'Response time heading', 'Yanıt süresi', 'Response time'],
+  ['contact', 'contact.hoursText', 'Yanıt süresi açıklaması', 'Response time text', 'Mesajlara mümkün olan en kısa sürede dönüş yapıyoruz.', 'We reply to messages as soon as possible.'],
 ] as const
 
 export const homepageImages = [

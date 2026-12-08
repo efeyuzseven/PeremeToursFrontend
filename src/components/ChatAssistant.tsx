@@ -98,7 +98,7 @@ export default function ChatAssistant({ language, hidden }: { language: Language
             <span data-copy={c.lines[1].join('')}>{line(1)}</span>
             <em data-copy={c.lines[2].join('')}>{line(2)}</em>
           </span>
-          <img src={kociFigure} alt="" width="84" height="120" />
+          <img src={kociFigure} alt="" width="91" height="130" />
         </button>
       </>)}
     {opened && <Suspense fallback={null}><ChatPanel language={language} open={open && !hidden} onClose={close} /></Suspense>}

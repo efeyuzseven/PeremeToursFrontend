@@ -1,7 +1,8 @@
 /* Koçi, the AI assistant: the figure stands beside the support ship (the ship is drawn in front of it). */
 .koci-avatar { position: relative; display: block; flex: 0 0 auto; overflow: hidden; border-radius: 50%; background: linear-gradient(160deg,#eef5fc,#c9def3); }
 .koci-avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.koci-figure { position: fixed; z-index: 84; right: calc(max(16px, env(safe-area-inset-right)) + 110px); bottom: calc(max(14px, env(safe-area-inset-bottom)) - 2px); width: 84px; height: 120px; padding: 0; border: 0; background: transparent; cursor: pointer; transition: transform .2s ease; }
+/* Sizes and places follow the Dentur site: Koçi about 130px tall (97px on phones), feet level with the ship. */
+.koci-figure { position: fixed; z-index: 84; right: calc(max(6px, env(safe-area-inset-right)) + 56px); bottom: calc(max(28px, env(safe-area-inset-bottom)) + 1px); width: 91px; height: 130px; padding: 0; border: 0; background: transparent; cursor: pointer; transition: transform .2s ease; }
 .koci-figure > img { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 10px 12px rgba(7,27,53,.25)); }
 .koci-figure:hover, .koci-figure:focus-visible { transform: translateY(-3px); }
 .koci-figure:focus-visible { outline: 0; }
@@ -20,18 +21,18 @@
 .koci-figure__text.is-typing::after { display: inline-block; width: 1px; height: .9em; margin-left: 1px; content: ''; background: currentColor; vertical-align: -.08em; animation: koci-caret .6s steps(1,end) infinite; }
 @keyframes koci-caret { 50% { opacity: 0; } }
 /* The small arrow above the ship tucks Koçi and the ship away. */
-.koci-collapse { position: fixed; z-index: 86; right: calc(max(16px, env(safe-area-inset-right)) + 2px); bottom: calc(max(14px, env(safe-area-inset-bottom)) + 88px); display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 1px solid rgba(31,71,140,.18); border-radius: 50%; color: #1f478c; background: #fff; box-shadow: 0 4px 12px rgba(7,27,53,.2); cursor: pointer; }
+.koci-collapse { position: fixed; z-index: 86; right: max(18px, env(safe-area-inset-right)); bottom: calc(max(28px, env(safe-area-inset-bottom)) + 138px); display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 1px solid rgba(31,71,140,.18); border-radius: 50%; color: #1f478c; background: #fff; box-shadow: 0 4px 12px rgba(7,27,53,.2); cursor: pointer; }
 .koci-collapse:hover { background: #e8f1fb; }
 .koci-collapse:focus-visible, .koci-restore:focus-visible { outline: 2px solid #1f478c; outline-offset: 3px; }
 html[data-koci-collapsed] .pereme-support-ship { display: none; }
-.koci-restore { position: fixed; z-index: 86; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); width: 58px; height: 58px; padding: 0; border: 3px solid #fff; border-radius: 50%; background: transparent; box-shadow: 0 8px 22px rgba(7,27,53,.3); cursor: pointer; transition: transform .2s ease; }
+.koci-restore { position: fixed; z-index: 86; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); width: 56px; height: 56px; padding: 0; border: 2px solid #fff; border-radius: 50%; background: transparent; box-shadow: 0 8px 22px rgba(7,27,53,.3); cursor: pointer; transition: transform .2s ease; }
 .koci-restore .koci-avatar { width: 100%; height: 100%; }
 .koci-restore:hover { transform: translateY(-2px); }
-@media (max-width: 640px) {
-  .koci-figure { right: calc(max(10px, env(safe-area-inset-right)) + 110px); bottom: calc(max(10px, env(safe-area-inset-bottom)) - 2px); width: 67px; height: 96px; }
+@media (max-width: 560px) {
+  .koci-figure { right: calc(max(2px, env(safe-area-inset-right)) + 39px); bottom: calc(max(21px, env(safe-area-inset-bottom)) + 2px); width: 68px; height: 97px; }
   .koci-figure__copy { top: -8px; width: 126px; padding: 9px 8px; }
-  .koci-collapse { right: calc(max(10px, env(safe-area-inset-right)) + 2px); bottom: calc(max(10px, env(safe-area-inset-bottom)) + 84px); }
-  .koci-restore { right: max(10px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom)); width: 52px; height: 52px; }
+  .koci-collapse { right: max(10px, env(safe-area-inset-right)); bottom: calc(max(21px, env(safe-area-inset-bottom)) + 111px); }
+  .koci-restore { right: max(10px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom)); width: 50px; height: 50px; }
 }
 @media (prefers-reduced-motion: reduce) { .koci-figure, .koci-figure__copy, .koci-restore { transition: none; } .koci-figure__text.is-typing::after { animation: none; } }
 html[data-pereme-a11y-pausemotion] :is(.koci-figure, .koci-figure__copy, .koci-restore) { transition: none; }

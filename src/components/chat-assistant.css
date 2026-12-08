@@ -1,13 +1,13 @@
 /* Koçi, the AI assistant: the figure stands beside the support ship (the ship is drawn in front of it). */
 .koci-avatar { position: relative; display: block; flex: 0 0 auto; overflow: hidden; border-radius: 50%; background: linear-gradient(160deg,#eef5fc,#c9def3); }
 .koci-avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.koci-figure { position: fixed; z-index: 84; right: calc(max(16px, env(safe-area-inset-right)) + 104px); bottom: calc(max(14px, env(safe-area-inset-bottom)) - 2px); width: 105px; height: 150px; padding: 0; border: 0; background: transparent; cursor: pointer; transition: transform .2s ease; }
+.koci-figure { position: fixed; z-index: 84; right: calc(max(16px, env(safe-area-inset-right)) + 110px); bottom: calc(max(14px, env(safe-area-inset-bottom)) - 2px); width: 84px; height: 120px; padding: 0; border: 0; background: transparent; cursor: pointer; transition: transform .2s ease; }
 .koci-figure > img { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 10px 12px rgba(7,27,53,.25)); }
 .koci-figure:hover, .koci-figure:focus-visible { transform: translateY(-3px); }
 .koci-figure:focus-visible { outline: 0; }
 .koci-figure:focus-visible .koci-figure__copy { box-shadow: 0 0 0 3px rgba(31,71,140,.35), 0 12px 28px rgba(7,27,53,.2); }
 /* Koçi's greeting: a speech bubble beside the head, typed out while the pointer or keyboard focus is on the figure. */
-.koci-figure__copy { position: absolute; top: 6px; right: calc(100% - 2px); display: grid; gap: 4px; visibility: hidden; width: 136px; padding: 11px 10px; border: 2px solid rgba(31,71,140,.2); border-radius: 14px; background: #fff; box-shadow: 0 10px 25px rgba(7,27,53,.18); text-align: left; opacity: 0; pointer-events: none; transform: translateX(8px) scale(.96); transform-origin: right center; transition: opacity .2s ease, transform .2s ease, visibility 0s linear .24s; }
+.koci-figure__copy { position: absolute; top: -4px; right: calc(100% - 2px); display: grid; gap: 4px; visibility: hidden; width: 136px; padding: 11px 10px; border: 2px solid rgba(31,71,140,.2); border-radius: 14px; background: #fff; box-shadow: 0 10px 25px rgba(7,27,53,.18); text-align: left; opacity: 0; pointer-events: none; transform: translateX(8px) scale(.96); transform-origin: right center; transition: opacity .2s ease, transform .2s ease, visibility 0s linear .24s; }
 .koci-figure__copy::after { position: absolute; top: 34px; right: -8px; width: 12px; height: 12px; content: ''; border-top: 2px solid rgba(31,71,140,.2); border-right: 2px solid rgba(31,71,140,.2); background: #fff; transform: rotate(45deg); }
 .koci-figure.is-greeting .koci-figure__copy { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
 .koci-figure__copy > * { position: relative; display: block; }
@@ -20,7 +20,7 @@
 .koci-figure__text.is-typing::after { display: inline-block; width: 1px; height: .9em; margin-left: 1px; content: ''; background: currentColor; vertical-align: -.08em; animation: koci-caret .6s steps(1,end) infinite; }
 @keyframes koci-caret { 50% { opacity: 0; } }
 /* The small arrow above the ship tucks Koçi and the ship away. */
-.koci-collapse { position: fixed; z-index: 86; right: calc(max(16px, env(safe-area-inset-right)) + 2px); bottom: calc(max(14px, env(safe-area-inset-bottom)) + 110px); display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 1px solid rgba(31,71,140,.18); border-radius: 50%; color: #1f478c; background: #fff; box-shadow: 0 4px 12px rgba(7,27,53,.2); cursor: pointer; }
+.koci-collapse { position: fixed; z-index: 86; right: calc(max(16px, env(safe-area-inset-right)) + 2px); bottom: calc(max(14px, env(safe-area-inset-bottom)) + 88px); display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 1px solid rgba(31,71,140,.18); border-radius: 50%; color: #1f478c; background: #fff; box-shadow: 0 4px 12px rgba(7,27,53,.2); cursor: pointer; }
 .koci-collapse:hover { background: #e8f1fb; }
 .koci-collapse:focus-visible, .koci-restore:focus-visible { outline: 2px solid #1f478c; outline-offset: 3px; }
 html[data-koci-collapsed] .pereme-support-ship { display: none; }
@@ -28,9 +28,9 @@ html[data-koci-collapsed] .pereme-support-ship { display: none; }
 .koci-restore .koci-avatar { width: 100%; height: 100%; }
 .koci-restore:hover { transform: translateY(-2px); }
 @media (max-width: 640px) {
-  .koci-figure { right: calc(max(10px, env(safe-area-inset-right)) + 108px); bottom: calc(max(10px, env(safe-area-inset-bottom)) - 2px); width: 84px; height: 120px; }
-  .koci-figure__copy { top: 0; width: 126px; padding: 9px 8px; }
-  .koci-collapse { right: calc(max(10px, env(safe-area-inset-right)) + 2px); bottom: calc(max(10px, env(safe-area-inset-bottom)) + 92px); }
+  .koci-figure { right: calc(max(10px, env(safe-area-inset-right)) + 110px); bottom: calc(max(10px, env(safe-area-inset-bottom)) - 2px); width: 67px; height: 96px; }
+  .koci-figure__copy { top: -8px; width: 126px; padding: 9px 8px; }
+  .koci-collapse { right: calc(max(10px, env(safe-area-inset-right)) + 2px); bottom: calc(max(10px, env(safe-area-inset-bottom)) + 84px); }
   .koci-restore { right: max(10px, env(safe-area-inset-right)); bottom: max(12px, env(safe-area-inset-bottom)); width: 52px; height: 52px; }
 }
 @media (prefers-reduced-motion: reduce) { .koci-figure, .koci-figure__copy, .koci-restore { transition: none; } .koci-figure__text.is-typing::after { animation: none; } }
